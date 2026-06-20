@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KU Table | 고려대학교 안암 맛집 예약 및 웨이팅 플랫폼</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo">
+                    <span class="logo-shield">🐯</span>
+                    <span class="logo-text">KU <span class="accent-text">Table</span></span>
+                </div>
+            </div>
+            <!-- Simulation Clock Controls -->
+            <div class="clock-simulator">
+                <div class="time-display">
+                    <span class="day-badge">금요일</span>
+                    <span id="current-time">12:15 PM</span>
+                </div>
+                <div class="time-controls">
+                    <button id="btn-time-minus" class="time-btn" title="10분 뒤로">-10분</button>
+                    <button id="btn-time-plus" class="time-btn" title="10분 앞으로">+10분</button>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-profile">
+                    <div class="user-avatar">🐯</div>
+                    <div class="user-info">
+                        <span class="user-name">고대 호랑이</span>
+                        <span class="user-dept">경영학과 22학번</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Shell -->
+        <main class="app-main">
+            <!-- Left Navigation (Sidebar) for Desktop -->
+            <nav class="app-nav-sidebar">
+                <button class="nav-item active" data-tab="home">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="css-i6dzq1"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    <span>홈 탐색</span>
+                </button>
+                <button class="nav-item" data-tab="timetable">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="css-i6dzq1"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    <span>공강 매칭</span>
+                </button>
+                <button class="nav-item" data-tab="waiting">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="css-i6dzq1"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <span>원격 웨이팅</span>
+                    <span id="waiting-badge" class="badge hidden">0</span>
+                </button>
+                <button class="nav-item" data-tab="reservations">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="css-i6dzq1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    <span>예약 내역</span>
+                    <span id="booking-badge" class="badge hidden">0</span>
+                </button>
+            </nav>
+
+            <!-- Active View Area -->
+            <div class="app-views-container">
+                <!-- VIEW 1: HOME -->
+                <section id="view-home" class="tab-view active">
+                    <!-- Hero Banner -->
+                    <div class="hero-banner">
+                        <div class="hero-content">
+                            <h1>오늘 공강 시간에 점심은 어디서?</h1>
+                            <p>웨이팅 시간표 맞춤 추천으로 대기 시간을 줄이고 빠른 식사를 완성하세요.</p>
+                            <div class="hero-stats">
+                                <div class="hero-stat-item">
+                                    <span class="stat-val" id="stats-total-wait">45분</span>
+                                    <span class="stat-lbl">최대 예상 대기</span>
+                                </div>
+                                <div class="hero-stat-item">
+                                    <span class="stat-val" id="stats-recommended-count">4개</span>
+                                    <span class="stat-lbl">추천 안암 맛집</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hero-image-placeholder">🍔🍜🥩</div>
+                    </div>
+
+                    <!-- Filter Control Bar -->
+                    <div class="filter-bar">
+                        <div class="search-box">
+                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="search-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                            <input type="text" id="search-input" placeholder="식당 이름, 카테고리 검색...">
+                        </div>
+                        <div class="location-filters">
+                            <button class="loc-btn active" data-loc="all">전체</button>
+                            <button class="loc-btn" data-loc="chamsal">참살이길</button>
+                            <button class="loc-btn" data-loc="gaeunsa">개운사/이공대</button>
+                            <button class="loc-btn" data-loc="maingate">안암역/정문</button>
+                            <button class="loc-btn" data-loc="jegidong">제기동/법대</button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Helper Widget -->
+                    <div class="quick-status-widget">
+                        <div class="widget-icon">⏰</div>
+                        <div class="widget-text">
+                            <strong>현재 점심 피크 타임입니다.</strong> 인기 식당의 평균 대기 시간이 20분을 넘어가고 있습니다. 원격 대기를 권장합니다!
+                        </div>
+                    </div>
+
+                    <!-- Restaurant List Section -->
+                    <div class="restaurant-list-section">
+                        <div class="section-title-bar">
+                            <h2>안암 식당 목록 <span class="count-tag" id="restaurant-count">6</span></h2>
+                            <div class="sort-selector">
+                                <label for="sort-select">정렬:</label>
+                                <select id="sort-select">
+                                    <option value="recommended">추천순</option>
+                                    <option value="wait">대기 짧은순</option>
+                                    <option value="distance">거리 가까운순</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="restaurant-grid" id="restaurant-grid">
+                            <!-- Restaurant Cards will be rendered dynamically by JavaScript -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: TIMETABLE -->
+                <section id="view-timetable" class="tab-view">
+                    <div class="timetable-header-block">
+                        <div class="title-desc">
+                            <h2>📅 내 금주 시간표 연동</h2>
+                            <p>수업이 있는 요일과 교시를 클릭해 설정하세요. 시간표 사이의 공강 시간에 맞춰 대기 완료 가능한 식당을 필터링해 드립니다.</p>
+                        </div>
+                        <div class="timetable-actions">
+                            <button id="btn-clear-timetable" class="secondary-btn">시간표 초기화</button>
+                            <button id="btn-load-mock-timetable" class="primary-btn">🐯 고대생 기본 시간표 불러오기</button>
+                        </div>
+                    </div>
+
+                    <div class="timetable-layout-container">
+                        <!-- Left: Visual Timetable -->
+                        <div class="timetable-wrapper">
+                            <table class="timetable-grid">
+                                <thead>
+                                    <tr>
+                                        <th>시간</th>
+                                        <th>월</th>
+                                        <th>화</th>
+                                        <th>수</th>
+                                        <th>목</th>
+                                        <th>금</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="timetable-body">
+                                    <!-- 09:00 to 18:00 rows will be generated dynamically by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Right: Recommendations Panel -->
+                        <div class="timetable-recommendations">
+                            <div class="panel-header">
+                                <h3>💡 오늘 공강 맞춤형 추천 맛집</h3>
+                                <span class="break-time-indicator" id="current-break-info">현재 공강 시간: 선택 없음</span>
+                            </div>
+                            <div class="recommendations-box">
+                                <div class="break-selector-inline">
+                                    <label for="break-select">비교 공강대 선택:</label>
+                                    <select id="break-select">
+                                        <option value="">시간표를 마우스로 클릭해 보세요</option>
+                                    </select>
+                                </div>
+                                <div id="timetable-rec-list" class="timetable-rec-list">
+                                    <div class="empty-state">
+                                        <p class="emoji">🔍</p>
+                                        <p>시간표에서 회색 빈 공강 영역을 클릭하거나 우측 상단 '고대생 기본 시간표 불러오기'를 클릭해 추천 맛집을 확인해 보세요!</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: WAITING QUEUE -->
+                <section id="view-waiting" class="tab-view">
+                    <div class="waiting-header">
+                        <h2>🚶 내 대기 및 줄서기 현황</h2>
+                        <p>현재 원격 웨이팅 신청 완료된 내역과 대기 상태를 실시간으로 확인합니다.</p>
+                    </div>
+
+                    <div class="waiting-layout">
+                        <!-- Left: Active Waitings -->
+                        <div class="active-waitings-panel">
+                            <h3>나의 실시간 대기표</h3>
+                            <div id="active-waiting-container">
+                                <!-- Dynamic waiting cards will go here -->
+                                <div class="empty-state">
+                                    <p class="emoji">📭</p>
+                                    <p>현재 웨이팅 중인 식당이 없습니다.</p>
+                                    <p class="sub-text">홈화면의 식당 목록에서 원격 줄서기를 신청해 보세요.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Interactive Queue Simulator -->
+                        <div class="simulator-panel-card">
+                            <div class="sim-header">
+                                <span class="sim-badge">TEST SIMULATOR</span>
+                                <h3>⚙️ 실시간 대기열 가상 흐름기</h3>
+                            </div>
+                            <p class="sim-desc">
+                                가상으로 웨이팅 대기 인원을 줄여서 원격 줄서기가 어떻게 순서가 오고 알림이 오는지 테스트해 볼 수 있습니다.
+                            </p>
+                            <div class="sim-controls">
+                                <button id="btn-sim-advance" class="sim-action-btn">
+                                    <span class="icon">🚶‍♂️</span>
+                                    <div class="btn-text">
+                                        <strong>대기열 1팀씩 줄이기</strong>
+                                        <span>내가 웨이팅 중인 식당들의 대기팀을 1팀 줄입니다.</span>
+                                    </div>
+                                </button>
+                                <button id="btn-sim-add-team" class="sim-action-btn secondary-sim">
+                                    <span class="icon">➕</span>
+                                    <div class="btn-text">
+                                        <strong>타인 대기팀 추가하기</strong>
+                                        <span>임의로 식당에 신규 대기팀을 1팀 늘려 혼잡도를 증가시킵니다.</span>
+                                    </div>
+                                </button>
+                            </div>
+                            <div class="sim-console">
+                                <div class="console-header">시뮬레이션 로그</div>
+                                <div class="console-logs" id="console-logs">
+                                    <div class="log-line system">[시스템] 시뮬레이션 콘솔이 활성화되었습니다.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: RESERVATIONS -->
+                <section id="view-reservations" class="tab-view">
+                    <div class="reservations-header">
+                        <h2>📝 나의 예약 내역 및 예약 신청</h2>
+                        <p>고려대 맛집 사전 예약 및 동아리/팀플 조모임 대규모 대관/예약 관리 탭입니다.</p>
+                    </div>
+
+                    <div class="reservations-layout">
+                        <!-- Left: Reservation List -->
+                        <div class="reservations-list-panel">
+                            <h3>확정된 예약 내역</h3>
+                            <div id="reservations-list-container">
+                                <!-- Dynamic reservations go here -->
+                                <div class="empty-state">
+                                    <p class="emoji">📅</p>
+                                    <p>예정된 예약 내역이 없습니다.</p>
+                                    <p class="sub-text">오른쪽 폼을 작성해 단체 또는 일반 식사 예약을 완료해 보세요.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Create Reservation Form -->
+                        <div class="reservation-form-container">
+                            <h3>⚡ 빠른 테이블 예약 신청</h3>
+                            <form id="booking-form" class="booking-form">
+                                <div class="form-group">
+                                    <label for="form-restaurant">식당 선택</label>
+                                    <select id="form-restaurant" required>
+                                        <option value="" disabled selected>식당을 선택해 주세요</option>
+                                        <!-- Restaurant options will be filled by JS -->
+                                    </select>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="form-date">날짜</label>
+                                        <input type="date" id="form-date" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="form-time">시간</label>
+                                        <select id="form-time" required>
+                                            <option value="" disabled selected>시간 선택</option>
+                                            <option value="11:30">11:30 (점심)</option>
+                                            <option value="12:00">12:00 (점심)</option>
+                                            <option value="12:30">12:30 (점심)</option>
+                                            <option value="13:00">13:00 (점심)</option>
+                                            <option value="13:30">13:30 (점심)</option>
+                                            <option value="17:00">17:00 (저녁)</option>
+                                            <option value="17:30">17:30 (저녁)</option>
+                                            <option value="18:00">18:00 (저녁)</option>
+                                            <option value="18:30">18:30 (저녁)</option>
+                                            <option value="19:00">19:00 (저녁)</option>
+                                            <option value="19:30">19:30 (저녁)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="form-guests">인원 수</label>
+                                        <select id="form-guests" required>
+                                            <option value="2">2명 (커플/친구)</option>
+                                            <option value="4" selected>4명 (일반/팀플)</option>
+                                            <option value="6">6명 (팀플 소모임)</option>
+                                            <option value="8">8명 (소규모 회식)</option>
+                                            <option value="12">12명 이상 (동아리/과 회식)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="form-purpose">방문 목적</label>
+                                        <select id="form-purpose">
+                                            <option value="general">일반 식사</option>
+                                            <option value="teamproj">전공/교양 팀플 모임</option>
+                                            <option value="club">동아리/학회 뒤풀이</option>
+                                            <option value="birthday">생일/기념일 파티</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="form-preorder">사전 메뉴 주문 (대기시간 단축 옵션)</label>
+                                    <div id="preorder-menu-container" class="preorder-checkboxes">
+                                        <p class="hint-text">식당을 먼저 선택해 주세요.</p>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="form-notes">요청사항 (알레르기 정보, 팀플 좌석 등)</label>
+                                    <textarea id="form-notes" rows="2" placeholder="예: 구석자리로 예약해 주세요. 조모임 토론이 필요합니다."></textarea>
+                                </div>
+
+                                <button type="submit" class="submit-booking-btn">예약 신청하기</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation for Mobile -->
+        <nav class="app-nav-bottom">
+            <button class="nav-item active" data-tab="home">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                <span>홈</span>
+            </button>
+            <button class="nav-item" data-tab="timetable">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <span>공강</span>
+            </button>
+            <button class="nav-item" data-tab="waiting">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <span>웨이팅</span>
+                <span id="waiting-badge-mob" class="badge hidden">0</span>
+            </button>
+            <button class="nav-item" data-tab="reservations">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                <span>예약</span>
+                <span id="booking-badge-mob" class="badge hidden">0</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- MODAL: Restaurant Detail -->
+    <div id="modal-detail" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-wrapper">
+            <button class="modal-close-btn">&times;</button>
+            <div class="modal-content" id="detail-modal-content">
+                <!-- Dynamically populated detail -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Waiting Application -->
+    <div id="modal-waiting-apply" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-wrapper small-modal">
+            <button class="modal-close-btn">&times;</button>
+            <div class="modal-content">
+                <h3>원격 줄서기 신청</h3>
+                <h4 id="waiting-apply-rest-name" class="modal-rest-title">식당명</h4>
+                <div class="waiting-preview-stats">
+                    <div class="p-stat">
+                        <span class="p-lbl">현재 대기</span>
+                        <span class="p-val" id="waiting-apply-current-queue">3팀 (약 20분)</span>
+                    </div>
+                </div>
+                <form id="waiting-apply-form" class="modal-form">
+                    <input type="hidden" id="waiting-apply-rest-id">
+                    <div class="form-group">
+                        <label for="waiting-guests">동행 인원</label>
+                        <select id="waiting-guests">
+                            <option value="1">혼밥 (1명)</option>
+                            <option value="2" selected>2명</option>
+                            <option value="3">3명</option>
+                            <option value="4">4명</option>
+                            <option value="5">5명 이상 (단체 테이블 분할 동의)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="waiting-phone">안내 전화번호 (카카오톡 알림톡 발송용)</label>
+                        <input type="tel" id="waiting-phone" value="010-1905-2026" required>
+                    </div>
+                    <div class="waiting-notice">
+                        ⚠️ **주의**: 호출 후 5분 내에 미입장 시 웨이팅이 자동 취소됩니다. 식당 도보 거리를 고려해 주세요.
+                    </div>
+                    <button type="submit" class="submit-waiting-btn">원격 줄서기 등록</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast Popup -->
+    <div id="toast-notification" class="toast hidden">
+        <div class="toast-icon">🐯</div>
+        <div class="toast-body">
+            <strong class="toast-title">알림</strong>
+            <span class="toast-desc">내용</span>
+        </div>
+    </div>
+
+    <!-- Main JavaScript Application -->
+    <script src="app.js"></script>
+</body>
+</html>
